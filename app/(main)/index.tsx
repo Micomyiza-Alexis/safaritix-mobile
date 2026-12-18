@@ -131,9 +131,11 @@ function RouteCard({ from, to, tint, onPress }: { from: string; to: string; tint
 function TripResult({
   trip,
   onSelect,
+  guest = false,
 }: {
   trip: Trip;
   onSelect: (t: Trip) => void;
+  guest?: boolean;
 }) {
   const low = trip.available_seats > 0 && trip.available_seats <= 5;
   const soldOut = trip.available_seats <= 0;
@@ -231,7 +233,7 @@ function TripResult({
         </View>
 
         <Button
-          title={soldOut ? "Unavailable" : "Select trip"}
+          title={soldOut ? "Unavailable" : guest ? "Sign in to book" : "Select trip"}
           icon="arrow-forward"
           compact
           disabled={soldOut}
@@ -473,7 +475,7 @@ export default function HomeScreen({ guest = false }: { guest?: boolean }) {
                     <EmptyState icon="calendar-outline" title="No buses found" text="Try another travel date or check your route." />
                   </Card>
                 ) : (
-                  results.map((trip) => <TripResult key={trip.schedule_id} trip={trip} onSelect={select} />)
+                  results.map((trip) => <TripResult key={trip.schedule_id} trip={trip} onSelect={select} guest={guest} />)
                 )}
               </>
             ) : null}
