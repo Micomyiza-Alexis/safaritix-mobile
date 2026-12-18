@@ -1,8 +1,8 @@
 export const authColors = {
-  primary: '#075B68',
-  primaryDeep: '#034752',
-  primarySoft: '#E4F1F2',
-  background: '#075B68',
+  primary: '#0077B6',
+  primaryDeep: '#005B8E',
+  primarySoft: '#E6F4FA',
+  background: '#0077B6',
   surface: '#FFFFFF',
   text: '#101820',
   textSecondary: '#66757A',
@@ -13,7 +13,7 @@ export const authColors = {
   errorSoft: '#FEF3F2',
   success: '#067647',
   successSoft: '#ECFDF3',
-  hero: '#064E5B',
+  hero: '#0077B6',
 } as const;
 
 export const authLayout = {
