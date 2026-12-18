@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Text, View, type TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { register } from '@/services/auth/authService';
@@ -37,8 +37,7 @@ export default function RegisterScreen() {
     if (!email.trim()) next.email = 'Enter your email address.';
     else if (!EMAIL_REGEX.test(email.trim())) next.email = 'Enter a valid email address.';
     if (!password) next.password = 'Create a password.';
-    else if (password.length < PASSWORD_MIN_LENGTH)
-      next.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+    else if (password.length < PASSWORD_MIN_LENGTH) next.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
     if (confirm !== password) next.confirm = 'Passwords do not match.';
     return next;
   };
@@ -52,7 +51,6 @@ export default function RegisterScreen() {
 
     setLoading(true);
     try {
-      // Same signature and payload order as before; backend contract unchanged.
       const response = await register(fullName.trim(), email.trim(), password, phone.trim());
       setSuccessMessage(response.message || 'Your account has been created.');
     } catch (err) {
@@ -64,7 +62,7 @@ export default function RegisterScreen() {
 
   if (successMessage) {
     return (
-      <AuthScreen title="Account created" subtitle="You can now sign in to SafariTix.">
+      <AuthScreen title="Account Created" subtitle="You can now sign in to SafariTix.">
         <FormMessage kind="success">{successMessage}</FormMessage>
         <PrimaryButton label="Continue to sign in" onPress={() => router.replace('/auth/login')} />
       </AuthScreen>
@@ -73,17 +71,20 @@ export default function RegisterScreen() {
 
   return (
     <AuthScreen
-      title="Create your account"
-      subtitle="Book bus tickets and manage your trips in one place."
+      title="Create Account"
+      subtitle="Create your account today and start a blessed journey."
+      mode="signup"
+      onModeChange={(mode) => router.replace(mode === 'login' ? '/auth/login' : '/auth/register')}
       footer={
-        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
-          <Text style={{ color: authColors.textSecondary, fontSize: 15 }}>Already have an account?</Text>
-          <TextLink label="Sign in" onPress={() => router.replace('/auth/login')} />
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Already have an account?</Text>
+          <TextLink label="Log in" onPress={() => router.replace('/auth/login')} />
         </View>
       }
     >
       <AuthInput
         label="Full name"
+        icon="person-outline"
         placeholder="Enter your full name"
         value={fullName}
         onChangeText={(t) => { setFullName(t); clear('fullName'); }}
@@ -99,8 +100,9 @@ export default function RegisterScreen() {
       />
       <AuthInput
         ref={emailRef}
-        label="Email address"
-        placeholder="you@example.com"
+        label="Email"
+        icon="mail-outline"
+        placeholder="Enter your email"
         value={email}
         onChangeText={(t) => { setEmail(t); clear('email'); }}
         error={errors.email}
@@ -117,6 +119,7 @@ export default function RegisterScreen() {
       <AuthInput
         ref={phoneRef}
         label="Phone number (optional)"
+        icon="call-outline"
         placeholder="Enter your phone number"
         value={phone}
         onChangeText={setPhone}
@@ -131,7 +134,7 @@ export default function RegisterScreen() {
       <PasswordInput
         ref={passwordRef}
         label="Password"
-        placeholder="Create a password"
+        placeholder="Enter your Password"
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         value={password}
         onChangeText={(t) => { setPassword(t); clear('password'); }}
@@ -145,8 +148,8 @@ export default function RegisterScreen() {
       />
       <PasswordInput
         ref={confirmRef}
-        label="Confirm password"
-        placeholder="Re-enter your password"
+        label="Confirm Password"
+        placeholder="Confirm your Password"
         value={confirm}
         onChangeText={(t) => { setConfirm(t); clear('confirm'); }}
         error={errors.confirm}
@@ -158,8 +161,12 @@ export default function RegisterScreen() {
       />
 
       {!!formError && <FormMessage kind="error">{formError}</FormMessage>}
-
-      <PrimaryButton label="Create account" onPress={submit} loading={loading} />
+      <PrimaryButton label="Register" onPress={submit} loading={loading} />
     </AuthScreen>
   );
 }
+
+const styles = {
+  footer: { flexDirection: 'row' as const, justifyContent: 'center' as const, alignItems: 'center' as const, flexWrap: 'wrap' as const, marginTop: 14 },
+  footerText: { color: authColors.textSecondary, fontSize: 13 },
+};
