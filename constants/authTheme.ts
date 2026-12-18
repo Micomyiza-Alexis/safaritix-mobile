@@ -1,30 +1,29 @@
 export const authColors = {
-  primary: '#0077B6',
-  primaryDeep: '#005F8E',
-  primarySoft: '#E6F4FB',
-  background: '#F8FAFC',
+  primary: '#075B68',
+  primaryDeep: '#034752',
+  primarySoft: '#E4F1F2',
+  background: '#075B68',
   surface: '#FFFFFF',
-  text: '#0F172A',
-  textSecondary: '#475569',
-  textMuted: '#64748B',
-  border: '#CBD5E1',
-  borderStrong: '#94A3B8',
+  text: '#101820',
+  textSecondary: '#66757A',
+  textMuted: '#89969A',
+  border: '#E2E7E8',
+  borderStrong: '#C9D3D5',
   error: '#B42318',
   errorSoft: '#FEF3F2',
   success: '#067647',
   successSoft: '#ECFDF3',
+  hero: '#064E5B',
 } as const;
 
 export const authLayout = {
-  maxContentWidth: 440,
-  horizontalPadding: 24,
-  radius: 12,
-  controlHeight: 52,
+  maxContentWidth: 460,
+  horizontalPadding: 22,
+  radius: 18,
+  controlHeight: 54,
   minTouch: 48,
-  fieldGap: 16,
+  fieldGap: 17,
 } as const;
 
-// TODO: confirm against the backend's real register validation before shipping.
 export const PASSWORD_MIN_LENGTH = 8;
-
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_REGEX = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
