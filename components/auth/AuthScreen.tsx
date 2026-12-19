@@ -2,12 +2,17 @@ import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authColors, authLayout } from '@/constants/authTheme';
 
 type Props = {
@@ -15,30 +20,22 @@ type Props = {
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
-  header?: ReactNode;
-  mode?: 'login' | 'signup';
-  onModeChange?: (mode: 'login' | 'signup') => void;
+  header?: ReactNode; // e.g. back link, rendered at the top of the white sheet
+  tab?: 'login' | 'register'; // shows the Sign in / Create account switch
 };
 
-const stars = [
-  { left: '8%', top: 35, size: 3 }, { left: '19%', top: 76, size: 2 },
-  { left: '34%', top: 24, size: 2 }, { left: '49%', top: 66, size: 3 },
-  { left: '66%', top: 32, size: 2 }, { left: '83%', top: 72, size: 3 },
-  { left: '92%', top: 25, size: 2 }, { left: '12%', top: 142, size: 2 },
-  { left: '76%', top: 132, size: 2 }, { left: '40%', top: 154, size: 2 },
+const TABS = [
+  { key: 'login', label: 'Sign in', href: '/auth/login' },
+  { key: 'register', label: 'Create account', href: '/auth/register' },
 ] as const;
 
-export function AuthScreen({
-  title,
-  subtitle,
-  children,
-  footer,
-  header,
-  mode,
-  onModeChange,
-}: Props) {
+export function AuthScreen({ title, subtitle, children, footer, header, tab }: Props) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+    <View style={styles.screen}>
+      <StatusBar style="light" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -48,143 +45,105 @@ export function AuthScreen({
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
+          bounces={false}
+          overScrollMode="never"
         >
-          <View style={styles.hero}>
-            {stars.map((star, index) => (
-              <View
-                key={index}
-                pointerEvents="none"
-                style={[
-                  styles.star,
-                  { left: star.left, top: star.top, width: star.size, height: star.size },
-                ]}
+          <LinearGradient
+            colors={[authColors.primary, authColors.primaryDeep]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.hero, { paddingTop: insets.top + 20 }]}
+          >
+            <View style={styles.glowA} />
+            <View style={styles.glowB} />
+            <View style={styles.logoTile}>
+              <Image
+                source={require('@/assets/images/SafariTix-Logo.png')}
+                style={styles.logo}
+                contentFit="contain"
+                accessibilityLabel="SafariTix"
               />
-            ))}
-            {header}
-            <Text style={styles.brand}>SafariTix</Text>
-            <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            </View>
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
             {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-          </View>
+          </LinearGradient>
 
-          <View style={styles.panel}>
-            {mode && onModeChange ? (
-              <View style={styles.tabs}>
-                <Text
-                  onPress={() => onModeChange('login')}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === 'login' }}
-                  style={[styles.tab, mode === 'login' && styles.activeTab]}
-                >
-                  Log In
-                </Text>
-                <Text
-                  onPress={() => onModeChange('signup')}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === 'signup' }}
-                  style={[styles.tab, mode === 'signup' && styles.activeTab]}
-                >
-                  Sign up
-                </Text>
-              </View>
-            ) : null}
-            <View style={styles.body}>{children}</View>
-            {footer}
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 28 }]}>
+            <View style={styles.column}>
+              {header}
+              {tab && (
+                <View style={styles.tabs} accessibilityRole="tablist">
+                  {TABS.map((t) => {
+                    const active = t.key === tab;
+                    return (
+                      <Pressable
+                        key={t.key}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: active }}
+                        onPress={() => !active && router.replace(t.href)}
+                        style={[styles.tab, active && styles.tabActive]}
+                      >
+                        <Text style={[styles.tabText, active && styles.tabTextActive]}>{t.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+              <View style={styles.body}>{children}</View>
+              {footer}
+            </View>
           </View>
-          <Text style={styles.bottomNote}>Your journey, made easier.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  screen: { flex: 1, backgroundColor: authColors.hero },
-  scroll: { flexGrow: 1, paddingBottom: 18 },
-  hero: {
-    minHeight: 258,
-    paddingHorizontal: authLayout.horizontalPadding + 4,
-    paddingTop: 28,
-    paddingBottom: 72,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    backgroundColor: authColors.hero,
-    overflow: 'hidden',
+  screen: { flex: 1, backgroundColor: authColors.surface },
+  scroll: { flexGrow: 1 },
+  hero: { paddingHorizontal: 24, paddingBottom: 58, alignItems: 'center', overflow: 'hidden' },
+  glowA: {
+    position: 'absolute', right: -60, top: -40, width: 200, height: 200, borderRadius: 100,
+    backgroundColor: 'rgba(255,255,255,0.07)',
   },
-  star: {
-    position: 'absolute',
-    borderRadius: 10,
-    backgroundColor: '#B8DDE0',
-    opacity: 0.55,
+  glowB: {
+    position: 'absolute', left: -70, bottom: -30, width: 160, height: 160, borderRadius: 80,
+    backgroundColor: 'rgba(244,162,97,0.18)',
   },
-  brand: {
-    color: '#E9F5F5',
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    marginTop: 8,
-    marginBottom: 25,
+  logoTile: {
+    width: 84, height: 84, borderRadius: 24, backgroundColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
   },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 27,
-    lineHeight: 34,
-    fontWeight: '800',
-    textAlign: 'center',
-    textTransform: 'capitalize',
-  },
+  logo: { width: 62, height: 62 },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
   subtitle: {
-    color: '#D2E5E7',
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: 'center',
-    marginTop: 7,
-    maxWidth: 310,
+    marginTop: 8, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.86)',
+    textAlign: 'center', maxWidth: 320,
   },
-  panel: {
-    width: '100%',
-    maxWidth: authLayout.maxContentWidth,
-    alignSelf: 'center',
-    marginTop: -38,
-    paddingHorizontal: authLayout.horizontalPadding,
-    paddingTop: 17,
-    paddingBottom: 24,
-    borderTopLeftRadius: 34,
-    borderTopRightRadius: 34,
-    backgroundColor: authColors.surface,
-    minHeight: 390,
+  sheet: {
+    flexGrow: 1, marginTop: -30, backgroundColor: authColors.surface,
+    borderTopLeftRadius: authLayout.sheetRadius, borderTopRightRadius: authLayout.sheetRadius,
+    paddingHorizontal: authLayout.horizontalPadding, paddingTop: 24,
   },
+  column: { width: '100%', maxWidth: authLayout.maxContentWidth, alignSelf: 'center' },
   tabs: {
-    minHeight: 48,
-    padding: 4,
-    borderRadius: 28,
-    backgroundColor: '#F3F5F5',
-    flexDirection: 'row',
-    marginBottom: 25,
+    flexDirection: 'row', backgroundColor: authColors.field, borderRadius: authLayout.fieldRadius,
+    padding: 4, marginBottom: 4,
   },
   tab: {
-    flex: 1,
-    textAlign: 'center',
-    textAlignVertical: 'center',
-    overflow: 'hidden',
-    borderRadius: 24,
-    color: '#657176',
-    fontSize: 14,
-    paddingVertical: 11,
-    fontWeight: '500',
+    flex: 1, minHeight: authLayout.minTouch - 4, borderRadius: authLayout.fieldRadius - 4,
+    alignItems: 'center', justifyContent: 'center',
   },
-  activeTab: {
-    backgroundColor: '#FFFFFF',
-    color: '#172327',
-    fontWeight: '700',
-    elevation: 1,
+  tabActive: {
+    backgroundColor: authColors.surface,
+    shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  body: { gap: authLayout.fieldGap },
-  bottomNote: {
-    color: '#C5DFE1',
-    textAlign: 'center',
-    fontSize: 12,
-    marginTop: 15,
-    marginBottom: 8,
-  },
+  tabText: { fontSize: 15, fontWeight: '700', color: authColors.textMuted },
+  tabTextActive: { color: authColors.text },
+  body: { marginTop: 20, gap: authLayout.fieldGap },
 });

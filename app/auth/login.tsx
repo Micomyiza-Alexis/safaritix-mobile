@@ -24,10 +24,15 @@ export default function LoginScreen() {
 
   const submit = async () => {
     if (loading) return;
+
     const trimmed = email.trim();
-    const eErr = !trimmed ? 'Enter your email address.' :
-      !EMAIL_REGEX.test(trimmed) ? 'Enter a valid email address.' : '';
+    const eErr = !trimmed
+      ? 'Enter your email address.'
+      : !EMAIL_REGEX.test(trimmed)
+        ? 'Enter a valid email address.'
+        : '';
     const pErr = password ? '' : 'Enter your password.';
+
     setEmailError(eErr);
     setPasswordError(pErr);
     setFormError('');
@@ -46,23 +51,25 @@ export default function LoginScreen() {
 
   return (
     <AuthScreen
-      title="Welcome Back"
-      subtitle="Fill out the information below in order to access your account."
-      mode="login"
-      onModeChange={(mode) => router.replace(mode === 'signup' ? '/auth/register' : '/auth/login')}
+      tab="login"
+      title="Welcome back"
+      subtitle="Sign in to book tickets and manage your trips."
       footer={
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Don’t have an account?</Text>
-          <TextLink label="Create an account" onPress={() => router.push('/auth/register')} />
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
+          <Text style={{ color: authColors.textSecondary, fontSize: 15 }}>New to SafariTix?</Text>
+          <TextLink label="Create an account" onPress={() => router.replace('/auth/register')} />
         </View>
       }
     >
       <AuthInput
-        label="Email"
+        label="Email address"
         icon="mail-outline"
-        placeholder="Enter your email"
+        placeholder="you@example.com"
         value={email}
-        onChangeText={(t) => { setEmail(t); if (emailError) setEmailError(''); }}
+        onChangeText={(t) => {
+          setEmail(t);
+          if (emailError) setEmailError('');
+        }}
         error={emailError}
         autoCapitalize="none"
         autoCorrect={false}
@@ -79,9 +86,12 @@ export default function LoginScreen() {
         <PasswordInput
           ref={passwordRef}
           label="Password"
-          placeholder="Enter your Password"
+          placeholder="Enter your password"
           value={password}
-          onChangeText={(t) => { setPassword(t); if (passwordError) setPasswordError(''); }}
+          onChangeText={(t) => {
+            setPassword(t);
+            if (passwordError) setPasswordError('');
+          }}
           error={passwordError}
           textContentType="password"
           autoComplete="password"
@@ -90,21 +100,15 @@ export default function LoginScreen() {
           editable={!loading}
         />
         <TextLink
-          label="Forgot Password?"
+          label="Forgot password?"
           align="right"
           onPress={() => router.push('/auth/forgot-password')}
-          style={styles.forgot}
         />
       </View>
 
       {!!formError && <FormMessage kind="error">{formError}</FormMessage>}
-      <PrimaryButton label="Login" onPress={submit} loading={loading} />
+
+      <PrimaryButton label="Sign in" onPress={submit} loading={loading} />
     </AuthScreen>
   );
 }
-
-const styles = {
-  footer: { flexDirection: 'row' as const, justifyContent: 'center' as const, alignItems: 'center' as const, flexWrap: 'wrap' as const, marginTop: 14 },
-  footerText: { color: authColors.textSecondary, fontSize: 13 },
-  forgot: { minHeight: 36 },
-};

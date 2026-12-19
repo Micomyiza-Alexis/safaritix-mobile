@@ -6,6 +6,7 @@ import { AuthInput } from '@/components/auth/AuthInput';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { TextLink } from '@/components/auth/TextLink';
 import { FormMessage } from '@/components/auth/FormMessage';
+import { StatusBadge } from '@/components/auth/StatusBadge';
 import { EMAIL_REGEX } from '@/constants/authTheme';
 
 export default function ForgotPasswordScreen() {
@@ -49,6 +50,7 @@ export default function ForgotPasswordScreen() {
         title="Check your email"
         subtitle="If an account exists for that email address, SafariTix has sent a password-reset link. Check your inbox and spam folder."
       >
+        <StatusBadge icon="mail-open-outline" />
         <PrimaryButton label="Back to sign in" onPress={() => router.replace('/auth/login')} />
         <TextLink label="Use a different email" onPress={() => setSent(false)} />
       </AuthScreen>
@@ -63,6 +65,7 @@ export default function ForgotPasswordScreen() {
     >
       <AuthInput
         label="Email address"
+        icon="mail-outline"
         placeholder="you@example.com"
         value={email}
         onChangeText={(t) => {

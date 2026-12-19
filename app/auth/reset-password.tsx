@@ -5,6 +5,7 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { TextLink } from '@/components/auth/TextLink';
 import { FormMessage } from '@/components/auth/FormMessage';
+import { StatusBadge } from '@/components/auth/StatusBadge';
 import { PASSWORD_MIN_LENGTH } from '@/constants/authTheme';
 import { resetPassword } from '@/services/auth/authService';
 
@@ -63,6 +64,7 @@ export default function ResetPasswordScreen() {
         title="Password updated!"
         subtitle="Your password has been changed successfully. Sign in using your new password."
       >
+        <StatusBadge icon="checkmark-circle-outline" />
         <PrimaryButton
           label="Back to sign in"
           onPress={() => router.replace('/auth/login')}
