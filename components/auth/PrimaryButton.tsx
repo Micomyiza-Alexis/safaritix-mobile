@@ -34,8 +34,8 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: authLayout.controlHeight,
-    borderRadius: authLayout.radius,
+    minHeight: authLayout.controlHeight + 2,
+    borderRadius: authLayout.buttonRadius,
     backgroundColor: authColors.primary,
     alignItems: 'center',
     justifyContent: 'center',

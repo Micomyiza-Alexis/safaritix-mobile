@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Text, View, type TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/stores/authStore';
@@ -51,17 +51,19 @@ export default function LoginScreen() {
 
   return (
     <AuthScreen
+      tab="login"
       title="Welcome back"
       subtitle="Sign in to book tickets and manage your trips."
       footer={
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
           <Text style={{ color: authColors.textSecondary, fontSize: 15 }}>New to SafariTix?</Text>
-          <TextLink label="Create an account" onPress={() => router.push('/auth/register')} />
+          <TextLink label="Create an account" onPress={() => router.replace('/auth/register')} />
         </View>
       }
     >
       <AuthInput
         label="Email address"
+        icon="mail-outline"
         placeholder="you@example.com"
         value={email}
         onChangeText={(t) => {

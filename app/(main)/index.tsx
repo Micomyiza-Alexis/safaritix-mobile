@@ -131,9 +131,11 @@ function RouteCard({ from, to, tint, onPress }: { from: string; to: string; tint
 function TripResult({
   trip,
   onSelect,
+  guest = false,
 }: {
   trip: Trip;
   onSelect: (t: Trip) => void;
+  guest?: boolean;
 }) {
   const low = trip.available_seats > 0 && trip.available_seats <= 5;
   const soldOut = trip.available_seats <= 0;
@@ -231,7 +233,7 @@ function TripResult({
         </View>
 
         <Button
-          title={soldOut ? "Unavailable" : "Select trip"}
+          title={soldOut ? "Unavailable" : guest ? "Sign in to book" : "Select trip"}
           icon="arrow-forward"
           compact
           disabled={soldOut}
@@ -244,7 +246,7 @@ function TripResult({
 
 /* ---------- screen ---------- */
 
-export default function HomeScreen() {
+export default function HomeScreen({ guest = false }: { guest?: boolean }) {
   const router = useRouter();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -297,7 +299,12 @@ export default function HomeScreen() {
     } finally { clearTimeout(timer); setLoading(false); }
   };
 
-  const select = (trip: Trip) => router.push({
+  const select = (trip: Trip) => {
+    if (guest) {
+      router.push('/auth/login');
+      return;
+    }
+    router.push({
     pathname: '/seat-map',
     params: {
       scheduleId: trip.schedule_id, busId: trip.bus_id, busPlate: trip.bus_plate,
@@ -306,6 +313,7 @@ export default function HomeScreen() {
       routeId: trip.route_id, price: String(trip.price || 0),
     },
   });
+  };
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -326,15 +334,34 @@ export default function HomeScreen() {
             <View style={s.logoTile}>
               <Logo width={46} height={52} />
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="My tickets"
-              onPress={() => router.navigate('/trips')}
-              style={({ pressed }) => [s.ticketBtn, pressed && { backgroundColor: '#D3EBF7' }]}
-            >
-              <Ionicons name="ticket-outline" size={18} color="#005F8E" />
-              <Text style={s.ticketBtnText}>My tickets</Text>
-            </Pressable>
+            {guest ? (
+              <View style={s.guestActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/auth/login')}
+                  style={({ pressed }) => [s.loginBtn, pressed && { opacity: 0.78 }]}
+                >
+                  <Text style={s.loginBtnText}>Log in</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/auth/register')}
+                  style={({ pressed }) => [s.signupBtn, pressed && { opacity: 0.86 }]}
+                >
+                  <Text style={s.signupBtnText}>Sign up</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="My tickets"
+                onPress={() => router.navigate('/trips')}
+                style={({ pressed }) => [s.ticketBtn, pressed && { backgroundColor: '#D3EBF7' }]}
+              >
+                <Ionicons name="ticket-outline" size={18} color="#005F8E" />
+                <Text style={s.ticketBtnText}>My tickets</Text>
+              </Pressable>
+            )}
           </View>
 
           <Animated.View style={{ opacity: fade }}>
@@ -344,7 +371,7 @@ export default function HomeScreen() {
                 Where are you{'\n'}
                 <Text style={s.headlineAccent}>going today?</Text>
               </Text>
-              <Text style={s.lede}>Search buses, choose your seat and keep your ticket on your phone.</Text>
+              <Text style={s.lede}>{guest ? 'Compare available trips, choose your seat and keep your ticket close. Your next journey starts with a simple search.' : 'Search buses, choose your seat and keep your ticket on your phone.'}</Text>
             </View>
 
             {/* Booking panel */}
@@ -448,7 +475,7 @@ export default function HomeScreen() {
                     <EmptyState icon="calendar-outline" title="No buses found" text="Try another travel date or check your route." />
                   </Card>
                 ) : (
-                  results.map((trip) => <TripResult key={trip.schedule_id} trip={trip} onSelect={select} />)
+                  results.map((trip) => <TripResult key={trip.schedule_id} trip={trip} onSelect={select} guest={guest} />)
                 )}
               </>
             ) : null}
@@ -485,6 +512,56 @@ export default function HomeScreen() {
                   </View>
                 ))}
               </View>
+
+              {guest ? (
+                <View style={s.benefitsSection}>
+                  <View style={s.sectionHead}>
+                    <Text style={s.sectionTitle}>Everything for a smoother trip</Text>
+                    <Text style={s.sectionSub}>The essentials, together in one place.</Text>
+                  </View>
+                  <View style={s.benefitsGrid}>
+                    <View style={s.benefitCard}>
+                      <View style={s.benefitIcon}><Ionicons name="ticket-outline" size={21} color="#0077B6" /></View>
+                      <Text style={s.benefitTitle}>Digital tickets</Text>
+                      <Text style={s.benefitText}>Keep your booking details and ticket close on your phone.</Text>
+                    </View>
+                    <View style={s.benefitCard}>
+                      <View style={s.benefitIcon}><Ionicons name="grid-outline" size={21} color="#0077B6" /></View>
+                      <Text style={s.benefitTitle}>Seat selection</Text>
+                      <Text style={s.benefitText}>Review available seats before confirming your trip.</Text>
+                    </View>
+                    <View style={s.benefitCard}>
+                      <View style={s.benefitIcon}><Ionicons name="navigate-outline" size={21} color="#0077B6" /></View>
+                      <Text style={s.benefitTitle}>Trip updates</Text>
+                      <Text style={s.benefitText}>Follow supported journeys when live tracking is available.</Text>
+                    </View>
+                    <View style={s.benefitCard}>
+                      <View style={s.benefitIcon}><Ionicons name="calendar-outline" size={21} color="#0077B6" /></View>
+                      <Text style={s.benefitTitle}>Plan ahead</Text>
+                      <Text style={s.benefitText}>Search by route and travel date before you set off.</Text>
+                    </View>
+                  </View>
+                </View>
+              ) : null}
+
+              {guest ? (
+                <View style={s.guestCta}>
+                  <Text style={s.guestCtaEyebrow}>READY WHEN YOU ARE</Text>
+                  <Text style={s.guestCtaTitle}>Make your next trip a little simpler.</Text>
+                  <Text style={s.guestCtaText}>Create an account to continue to seat selection and manage your bookings.</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/auth/register')}
+                    style={({ pressed }) => [s.guestCtaButton, pressed && { opacity: 0.86 }]}
+                  >
+                    <Text style={s.guestCtaButtonText}>Get started</Text>
+                    <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
+                  </Pressable>
+                  <Text style={s.guestCtaLogin}>Already registered? <Text onPress={() => router.push('/auth/login')} style={s.guestCtaLoginLink}>Log in</Text></Text>
+                </View>
+              ) : null}
+
+              <Text style={s.footerText}>SafariTix · Rwanda</Text>
             </>
           ) : null}
         </ScrollView>
@@ -515,6 +592,11 @@ const s = StyleSheet.create({
     paddingHorizontal: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CFE6F3',
   },
   ticketBtnText: { color: '#005F8E', fontSize: 14, fontWeight: '800' },
+  guestActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  loginBtn: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 22 },
+  loginBtnText: { color: '#005F8E', fontSize: 14, fontWeight: '800' },
+  signupBtn: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: '#0077B6' },
+  signupBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 
   headlineWrap: { gap: 10, marginTop: -4, marginBottom: 22 },
   headline: { color: INK, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.8 },
@@ -570,6 +652,25 @@ const s = StyleSheet.create({
   trustDivider: { borderLeftWidth: 1, borderLeftColor: '#E3EBF2' },
   trustIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#E6F4FB', alignItems: 'center', justifyContent: 'center' },
   trustText: { color: INK, fontSize: 12, fontWeight: '700', textAlign: 'center' },
+
+  benefitsSection: { gap: 14 },
+  benefitsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  benefitCard: {
+    width: '48%', minHeight: 154, padding: 14, borderRadius: 18,
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2EDF4', gap: 8,
+  },
+  benefitIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#E6F4FB', alignItems: 'center', justifyContent: 'center' },
+  benefitTitle: { color: INK, fontSize: 14, fontWeight: '800' },
+  benefitText: { color: '#627789', fontSize: 12, lineHeight: 18 },
+  guestCta: { backgroundColor: '#0B3550', borderRadius: 22, padding: 20, gap: 10, overflow: 'hidden' },
+  guestCtaEyebrow: { color: '#9DD8F3', fontSize: 10, fontWeight: '900', letterSpacing: 1.4 },
+  guestCtaTitle: { color: '#FFFFFF', fontSize: 23, lineHeight: 29, fontWeight: '900' },
+  guestCtaText: { color: '#D2E5F1', fontSize: 13, lineHeight: 20 },
+  guestCtaButton: { minHeight: 48, borderRadius: 14, backgroundColor: '#0077B6', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 },
+  guestCtaButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  guestCtaLogin: { color: '#C3D8E5', fontSize: 12, textAlign: 'center', marginTop: 2 },
+  guestCtaLoginLink: { color: '#FFFFFF', fontWeight: '800' },
+  footerText: { color: '#8CA0B0', fontSize: 11, textAlign: 'center', paddingBottom: 8 },
 
   tripTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   tripTime: { fontSize: 24, fontWeight: '800', color: color.ink, letterSpacing: -0.5 },

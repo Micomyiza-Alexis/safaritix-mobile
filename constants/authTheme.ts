@@ -4,6 +4,8 @@ export const authColors = {
   primarySoft: '#E6F4FB',
   background: '#F8FAFC',
   surface: '#FFFFFF',
+  field: '#F3F7FA',
+  warning: '#B7791F',
   text: '#0F172A',
   textSecondary: '#475569',
   textMuted: '#64748B',
@@ -22,6 +24,9 @@ export const authLayout = {
   controlHeight: 52,
   minTouch: 48,
   fieldGap: 16,
+  fieldRadius: 16,
+  buttonRadius: 28,
+  sheetRadius: 30,
 } as const;
 
 // TODO: confirm against the backend's real register validation before shipping.

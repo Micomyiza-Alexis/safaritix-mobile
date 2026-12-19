@@ -398,7 +398,7 @@ export default function ContactUsPage() {
   const handleMenuSelect = (key) => {
     closeMenu();
     if (key === 'home') {
-      router.push('/LandingPage');
+      router.push('/(main)');
       return;
     }
     if (key === 'tickets') {

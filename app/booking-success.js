@@ -80,7 +80,7 @@ export default function BookingSuccessScreen() {
           </Text>
         </View>
 
-        <Pressable onPress={() => router.replace('/LandingPage')} style={styles.primaryButton}>
+        <Pressable onPress={() => router.replace('/(main)')} style={styles.primaryButton}>
           <Text style={styles.primaryButtonText}>Back to Home</Text>
         </Pressable>
         <Pressable onPress={() => router.replace('/(main)/trips')} style={styles.secondaryButton}>
