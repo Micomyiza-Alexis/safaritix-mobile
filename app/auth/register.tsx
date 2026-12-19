@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Text, View, type TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { register } from '@/services/auth/authService';
@@ -8,6 +8,8 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { TextLink } from '@/components/auth/TextLink';
 import { FormMessage } from '@/components/auth/FormMessage';
+import { StatusBadge } from '@/components/auth/StatusBadge';
+import { StrengthMeter } from '@/components/auth/StrengthMeter';
 import { authColors, EMAIL_REGEX, PASSWORD_MIN_LENGTH } from '@/constants/authTheme';
 
 type Errors = Partial<Record<'fullName' | 'email' | 'password' | 'confirm', string>>;
@@ -65,6 +67,7 @@ export default function RegisterScreen() {
   if (successMessage) {
     return (
       <AuthScreen title="Account created" subtitle="You can now sign in to SafariTix.">
+        <StatusBadge icon="checkmark-circle-outline" />
         <FormMessage kind="success">{successMessage}</FormMessage>
         <PrimaryButton label="Continue to sign in" onPress={() => router.replace('/auth/login')} />
       </AuthScreen>
@@ -73,6 +76,7 @@ export default function RegisterScreen() {
 
   return (
     <AuthScreen
+      tab="register"
       title="Create your account"
       subtitle="Book bus tickets and manage your trips in one place."
       footer={
@@ -84,6 +88,7 @@ export default function RegisterScreen() {
     >
       <AuthInput
         label="Full name"
+        icon="person-outline"
         placeholder="Enter your full name"
         value={fullName}
         onChangeText={(t) => { setFullName(t); clear('fullName'); }}
@@ -100,6 +105,7 @@ export default function RegisterScreen() {
       <AuthInput
         ref={emailRef}
         label="Email address"
+        icon="mail-outline"
         placeholder="you@example.com"
         value={email}
         onChangeText={(t) => { setEmail(t); clear('email'); }}
@@ -117,6 +123,7 @@ export default function RegisterScreen() {
       <AuthInput
         ref={phoneRef}
         label="Phone number (optional)"
+        icon="call-outline"
         placeholder="Enter your phone number"
         value={phone}
         onChangeText={setPhone}
@@ -128,24 +135,28 @@ export default function RegisterScreen() {
         blurOnSubmit={false}
         editable={!loading}
       />
-      <PasswordInput
-        ref={passwordRef}
-        label="Password"
-        placeholder="Create a password"
-        hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
-        value={password}
-        onChangeText={(t) => { setPassword(t); clear('password'); }}
-        error={errors.password}
-        textContentType="newPassword"
-        autoComplete="password-new"
-        returnKeyType="next"
-        onSubmitEditing={() => confirmRef.current?.focus()}
-        blurOnSubmit={false}
-        editable={!loading}
-      />
+      <View>
+        <PasswordInput
+          ref={passwordRef}
+          label="Password"
+          placeholder="Create a password"
+          hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+          value={password}
+          onChangeText={(t) => { setPassword(t); clear('password'); }}
+          error={errors.password}
+          textContentType="newPassword"
+          autoComplete="password-new"
+          returnKeyType="next"
+          onSubmitEditing={() => confirmRef.current?.focus()}
+          blurOnSubmit={false}
+          editable={!loading}
+        />
+        <StrengthMeter password={password} />
+      </View>
       <PasswordInput
         ref={confirmRef}
         label="Confirm password"
+        icon="shield-checkmark-outline"
         placeholder="Re-enter your password"
         value={confirm}
         onChangeText={(t) => { setConfirm(t); clear('confirm'); }}
